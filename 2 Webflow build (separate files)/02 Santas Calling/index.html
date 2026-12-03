@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Santa's Calling · Santa's World</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600;700;800&family=Geologica:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+:root{--red:#C62A30;--red-dk:#8E1A1F;--gold:#D9A845;--gold-lt:#F4D27C;--cream:#FFF4E6}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#120604;color:#fff;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
+h1,h2,h3{text-wrap:balance}p,.lbl{text-wrap:pretty}
+.msg b,.msg small{white-space:nowrap}
+
+/* ---------- the room (illustration, 1875 x 839 units) ---------- */
+#view{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1875px;height:839px;transform-origin:0 0;filter:blur(3px) brightness(.6)}
+#stage>img.bg{position:absolute;inset:0;width:1875px;height:839px;display:block;user-select:none;-webkit-user-drag:none}
+.abs{position:absolute;left:0;top:0}
+#lampGlow{position:absolute;left:628px;top:-130px;width:400px;height:400px;border-radius:50%;mix-blend-mode:screen;pointer-events:none;opacity:0;background:radial-gradient(closest-side,rgba(255,226,150,.95),rgba(255,190,90,.35) 45%,transparent)}
+#beam{position:absolute;left:560px;top:80px;width:540px;height:640px;pointer-events:none;mix-blend-mode:screen;opacity:0;
+  background:radial-gradient(60% 90% at 50% 0%,rgba(255,214,140,.30),rgba(255,190,110,.08) 60%,transparent 80%);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%)}
+#win{position:absolute;left:24px;top:28px;width:566px;height:420px;overflow:hidden;pointer-events:none;border-radius:280px 280px 0 0/150px 150px 0 0}
+#win canvas{width:100%;height:100%;display:block}
+#aur{position:absolute;left:210px;top:28px;width:300px;height:150px;mix-blend-mode:screen;pointer-events:none;opacity:0;filter:blur(5px);
+  background:repeating-linear-gradient(90deg,rgba(70,255,190,0) 0 10px,rgba(70,255,190,.6) 14px,rgba(70,255,190,0) 20px,rgba(90,240,255,.25) 26px,rgba(70,255,190,0) 34px);
+  -webkit-mask:radial-gradient(closest-side,#000 25%,transparent);mask:radial-gradient(closest-side,#000 25%,transparent)}
+.lt{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;mix-blend-mode:screen;pointer-events:none;background:radial-gradient(circle,#FFFBE0 0,rgba(255,214,120,.85) 30%,rgba(255,170,60,0) 70%);animation:blink var(--d,1.6s) ease-in-out infinite;animation-delay:var(--dl,0s)}
+@keyframes blink{0%,100%{opacity:.15}50%{opacity:1}}
+.puff{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.75),rgba(255,255,255,0) 70%);pointer-events:none}
+.mote{position:absolute;width:3px;height:3px;border-radius:50%;background:#FFE9B8;pointer-events:none;opacity:0}
+#phone{position:absolute;left:885px;top:514px;width:250px;cursor:pointer;transform-origin:50% 100%;filter:drop-shadow(0 14px 14px rgba(40,8,4,.55))}
+#phone img{width:100%;display:block}
+.ring{position:absolute;left:50%;top:50%;width:130px;height:130px;margin:-65px 0 0 -65px;border:3px solid rgba(255,226,150,.9);border-radius:50%;pointer-events:none;opacity:0}
+
+
+/* ---------- content over the room ---------- */
+#scrim{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,rgba(22,7,4,.92) 0%,rgba(22,7,4,.78) 32%,rgba(22,7,4,.25) 58%,rgba(22,7,4,.45) 100%),linear-gradient(0deg,rgba(14,4,2,.55),transparent 40%)}
+#page{position:fixed;inset:0;z-index:10;overflow:auto;scrollbar-width:none;pointer-events:none}
+#page::-webkit-scrollbar{display:none}
+.wrap{min-height:100%;display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:clamp(32px,5vw,90px);align-items:center;padding:clamp(90px,11vh,120px) clamp(28px,6vw,110px) clamp(40px,7vh,80px)}
+.copy{max-width:540px}
+.copy h1{font:700 clamp(44px,5.4vw,84px)/.98 'Funnel Display',sans-serif;letter-spacing:-.02em;color:#FFF8EE;text-shadow:0 0 40px rgba(255,170,90,.25),0 6px 30px rgba(0,0,0,.4)}
+.rule{display:flex;align-items:center;gap:10px;margin:22px 0 24px}
+.rule span{width:64px;height:2px;background:linear-gradient(90deg,var(--gold),rgba(217,168,69,0))}
+.rule svg{width:16px;height:16px}
+.copy p{font:400 clamp(16px,1.25vw,19px)/1.62 'Geologica',sans-serif;color:#F1E2D2;max-width:470px}
+.copy p+p{margin-top:16px;color:#D9C5B1}
+.media{width:100%;max-width:min(820px,calc((100vh - 230px) * 1.33));justify-self:end}
+@media (min-width:901px){.wrap{min-height:100%;padding-top:clamp(80px,11vh,120px);padding-bottom:clamp(24px,5vh,80px)}}
+.lbl{display:flex;align-items:center;gap:10px;font:600 12px 'Geologica',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-lt);margin-bottom:12px}
+.lbl::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold-lt);box-shadow:0 0 10px var(--gold-lt)}
+.screen{position:relative;border-radius:14px;overflow:hidden;background:#0B0E22;padding:0;display:block;width:100%;
+  box-shadow:0 0 0 1.5px rgba(244,210,124,.75),0 0 0 7px rgba(40,12,6,.6),0 30px 70px rgba(0,0,0,.6),0 0 90px rgba(255,170,90,.18)}
+.screen .poster{position:relative;aspect-ratio:16/9;background-size:cover;background-position:center;transition:transform 1.2s ease}
+.screen .poster::after{content:"";position:absolute;inset:0;background:radial-gradient(80% 90% at 50% 55%,rgba(8,10,30,.15),rgba(8,10,30,.7))}
+.screen:hover .poster{transform:scale(1.04)}
+.main .poster{background-image:url(assets/video-poster-main.webp)}
+/* the red gradient call to action, sitting on the featured video */
+.msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;display:flex;align-items:center;gap:16px;text-align:left;padding:14px 26px 14px 14px;border-radius:999px;white-space:nowrap;
+  background:linear-gradient(180deg,#EC4A50 0%,#C8262D 52%,#9E161D 100%);border:1.5px solid rgba(255,214,140,.85);
+  box-shadow:0 6px 0 #6E1015,0 18px 40px rgba(120,10,16,.55),0 0 0 0 rgba(255,214,120,.6);animation:glow 2s ease-in-out infinite;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.msg:hover{transform:translate(-50%,-50%) scale(1.04)}
+.msg::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 45%,transparent 60%);background-size:250% 100%;animation:sweep 3s ease-in-out infinite;pointer-events:none}
+@keyframes glow{0%,100%{box-shadow:0 6px 0 #6E1015,0 18px 40px rgba(120,10,16,.55),0 0 0 0 rgba(255,214,120,.55)}50%{box-shadow:0 6px 0 #6E1015,0 18px 50px rgba(255,150,80,.55),0 0 0 14px rgba(255,214,120,0)}}
+@keyframes sweep{0%,30%{background-position:150% 0}80%,100%{background-position:-60% 0}}
+.msg .ic{position:relative;width:58px;height:58px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF6DC,#F6DB9C 60%,#D9A845);display:grid;place-items:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12),0 3px 8px rgba(0,0,0,.25)}
+.msg .ic img{width:44px;opacity:0}
+.msg .ic .play{position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.msg .ic .play svg{width:11px;height:11px;margin-left:2px}
+.msg b{display:block;font:700 clamp(17px,1.45vw,22px)/1.15 'Funnel Display',sans-serif;color:#fff;letter-spacing:.01em}
+.msg small{display:block;margin-top:4px;font:400 clamp(12.5px,.95vw,14.5px)/1.3 'Geologica',sans-serif;color:#FFE3D6}
+.prev{margin-top:30px}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.thumbs .screen{border-radius:10px;box-shadow:0 0 0 1.2px rgba(244,210,124,.6),0 0 0 5px rgba(40,12,6,.55),0 16px 36px rgba(0,0,0,.5)}
+.thumbs .t1 .poster{background-image:url(assets/video-poster-1.webp)}
+.thumbs .t2 .poster{background-image:url(assets/video-poster-2.webp)}
+.thumbs .t3 .poster{background-image:url(assets/video-poster-3.webp)}
+.pl{position:absolute;left:50%;top:50%;z-index:2;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.35);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.pl svg{width:15px;height:15px;margin-left:3px}
+.screen:hover .pl{transform:scale(1.12)}
+.rv{opacity:0}
+
+/* player (the AI video drops in here later) */
+#player{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(10,4,2,.86);opacity:0;visibility:hidden;padding:24px}
+#player .box{position:relative;width:min(1100px,calc(100vw - 48px));aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#0B0E22 center/cover;box-shadow:0 0 0 1.5px rgba(244,210,124,.75),0 40px 100px rgba(0,0,0,.7)}
+#player video{width:100%;height:100%;object-fit:cover;display:block}
+#player .x{position:absolute;top:22px;right:22px;z-index:2}
+
+/* Santa Tracker style round buttons */
+.rbtn{position:fixed;z-index:60;text-decoration:none;width:58px;height:58px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 4px 0 rgba(14,27,77,.22),0 10px 24px rgba(0,0,0,.3);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.rbtn:hover{transform:translateY(-3px) scale(1.07)}
+.rbtn svg{width:26px;height:26px;stroke:var(--red);fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#backBtn{top:22px;left:22px;opacity:0}
+#soundBtn{top:22px;right:22px;opacity:0}
+
+.nx{position:absolute;right:clamp(18px,2.6vw,40px);bottom:clamp(18px,3.4vh,40px);z-index:55;width:clamp(72px,6vw,92px);aspect-ratio:1;display:block;filter:drop-shadow(0 10px 18px rgba(0,0,0,.4));opacity:0;visibility:hidden;transform:scale(.6);transition:opacity .5s ease,transform .6s cubic-bezier(.3,1.6,.5,1),visibility 0s .6s;-webkit-tap-highlight-color:transparent}
+.nx svg{width:100%;height:100%;display:block;overflow:visible}
+.nx::before{content:"";position:absolute;inset:6%;border-radius:50%;box-shadow:0 0 0 0 rgba(255,214,120,.6);animation:nxRing 2.2s ease-out infinite}
+.nx.show{opacity:1;visibility:visible;transform:scale(1);transition:opacity .5s ease,transform .6s cubic-bezier(.3,1.6,.5,1);animation:nxNudge 3.2s ease-in-out 1s infinite}
+.nx.show:hover{animation:none;transform:scale(1.08)}
+.nx .nx-ar{animation:nxAr 1.2s ease-in-out infinite}
+@keyframes nxNudge{0%,70%,100%{transform:translateX(0)}78%{transform:translateX(8px)}86%{transform:translateX(-2px)}92%{transform:translateX(5px)}}
+@keyframes nxRing{0%{box-shadow:0 0 0 0 rgba(255,214,120,.55)}100%{box-shadow:0 0 0 18px rgba(255,214,120,0)}}
+@keyframes nxAr{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}
+
+#fadeIn{position:fixed;inset:0;z-index:90;background:#120604;pointer-events:none}
+@media (max-width:900px){
+  .nx{width:62px;right:16px;bottom:16px}
+  .wrap{padding-bottom:110px}
+  html,body{overflow:hidden}
+  .wrap{grid-template-columns:1fr;gap:30px;align-items:start;padding:96px 22px 48px}
+  .copy{max-width:none}
+  .copy h1{font-size:clamp(40px,11vw,56px)}
+  .rule{margin:16px 0 18px}
+  .media{justify-self:stretch;max-width:none}
+  .msg{padding:10px 18px 10px 10px;gap:12px;white-space:normal;width:90%}
+  .msg b{font-size:15px;white-space:normal;text-wrap:balance}
+  .msg small{white-space:normal;text-wrap:pretty}
+  #player .x{top:16px;right:16px}
+  .msg .ic{width:46px;height:46px}.msg .ic img{width:34px}
+  .thumbs{gap:10px}.pl{width:34px;height:34px;margin:-17px 0 0 -17px}
+  #scrim{background:linear-gradient(180deg,rgba(22,7,4,.88) 0%,rgba(22,7,4,.72) 50%,rgba(22,7,4,.9) 100%)}
+  .rbtn{width:48px;height:48px}.rbtn svg{width:22px;height:22px}
+  #backBtn{top:16px;left:16px}#soundBtn{top:16px;right:16px}
+}
+</style>
+</head>
+<body>
+<div id="view">
+  <div id="stage">
+    <img class="bg" alt="Santa's office at the North Pole" src="assets/santas-calling-room.webp">
+    <div id="win"><canvas id="winSnow"></canvas></div>
+    <div id="aur"></div>
+    <div id="beam"></div>
+    <div id="lampGlow"></div>
+    <div id="lights" class="abs"></div>
+    <div id="motes" class="abs"></div>
+    <div id="steam" class="abs"></div>
+    <div id="phone" role="button" aria-label="Answer Santa's phone"><div id="rings"></div><img alt="Ringing telephone" src="assets/telephone.webp"></div>
+  </div>
+</div>
+<div id="scrim"></div>
+<div id="fadeIn"></div>
+
+<main id="page">
+  <div class="wrap">
+    <section class="copy">
+      <h1 class="rv">Santa's Calling</h1>
+      <div class="rule rv"><span></span><svg viewBox="0 0 24 24"><path d="M12 1l2.6 7.4L22 11l-7.4 2.6L12 21l-2.6-7.4L2 11l7.4-2.6z" fill="#D9A845"/></svg></div>
+      <p class="rv">We've spent all year talking to AI. Apparently, we've forgotten how to talk to Santa.</p>
+      <p class="rv">From Christmas wishes that need regenerating to rather questionable business proposals, Santa's having quite a December.</p>
+    </section>
+    <section class="media">
+      <div class="lbl rv">Featured exclusive Christmas video</div>
+      <div class="screen main rv" data-poster="main">
+        <div class="poster"></div>
+        <button class="msg" id="msgBtn" aria-label="Play: Santa Has a Message for You">
+          <span class="ic"><img id="phoneIcon" alt="" src="assets/telephone.webp"><span class="play"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z" fill="#C62A30"/></svg></span></span>
+          <span><b>Santa Has a Message for You</b><small>A little something from the North Pole, just for you.</small></span>
+        </button>
+      </div>
+      <div class="prev">
+        <div class="lbl rv">Previously at the North Pole</div>
+        <div class="thumbs">
+          <button class="screen t1 rv" aria-label="Play video 1"><div class="poster"></div><span class="pl"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z" fill="#C62A30"/></svg></span></button>
+          <button class="screen t2 rv" aria-label="Play video 2"><div class="poster"></div><span class="pl"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z" fill="#C62A30"/></svg></span></button>
+          <button class="screen t3 rv" aria-label="Play video 3"><div class="poster"></div><span class="pl"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z" fill="#C62A30"/></svg></span></button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div id="player" role="dialog" aria-modal="true"><div class="box"><video id="vid" playsinline controls></video></div><button class="rbtn x" id="closeBtn" aria-label="Close video"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<a class="rbtn" id="backBtn" href="#" aria-label="Back to Santa's World"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+<a class="nx" style="position:fixed" id="nx" href="#" aria-label="Next section">
+  <svg viewBox="0 0 100 100"><defs><radialGradient id="nxR" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#F0544F"/><stop offset=".65" stop-color="#C8262D"/><stop offset="1" stop-color="#8E141A"/></radialGradient>
+    <linearGradient id="nxG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF0B8"/><stop offset=".5" stop-color="#F2C25A"/><stop offset="1" stop-color="#C9922C"/></linearGradient></defs>
+    <circle cx="50" cy="54" r="40" fill="url(#nxR)" stroke="#F4D27C" stroke-width="2"/>
+    <path d="M44 15 H56 V93 H44Z" fill="url(#nxG)" opacity=".95"/><path d="M10 48 H90 V60 H10Z" fill="url(#nxG)" opacity=".95"/>
+    <circle cx="50" cy="54" r="19" fill="#FFF8EA" stroke="#F4D27C" stroke-width="2"/>
+    <g class="nx-ar"><path d="M40 54 H59 M52 46 L60 54 L52 62" fill="none" stroke="#C8262D" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+  </svg></a>
+
+<button class="rbtn" id="soundBtn" aria-label="Sound on"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], rnd = (a, b) => a + Math.random() * (b - a);
+const SW = 1875, SH = 839, LIGHTS = [[1724.0, 233.0], [1827.8, 314.1], [1852.0, 298.0], [1848.6, 308.3], [1871.5, 305.0], [1871.0, 307.7], [1855.5, 310.5], [1841.0, 316.0], [1837.4, 320.9], [1830.9, 322.8], [1830.9, 328.0], [1837.0, 345.0], [1826.8, 346.8], [1822.6, 359.5], [1851.2, 375.5], [1858.1, 381.5], [1832.9, 377.7], [1749.4, 438.9], [1766.4, 448.1], [1778.3, 451.6], [1783.5, 449.0], [1810.0, 460.0], [1803.0, 462.5], [1723.7, 482.7], [1753.4, 488.0], [1770.0, 509.0], [1869.9, 524.7], [1865.5, 524.0], [1863.0, 527.5], [1865.0, 532.4], [1871.0, 532.0], [1738.5, 533.0], [1767.0, 532.7], [1811.0, 548.0], [1829.8, 579.3], [1825.0, 589.5], [1683.8, 597.0], [1824.6, 597.5], [1711.3, 601.2], [1871.2, 603.6], [1683.8, 611.2], [1705.2, 608.3], [1824.5, 609.0], [1721.5, 614.4], [1714.6, 616.5], [1706.4, 618.2]];
+// Video sources go here when the AI films are ready
+const VIDEOS = { main: '', t1: '', t2: '', t3: '' };
+
+/* ---------- sound (synthesised) ---------- */
+const Sound = (() => { let ctx, on = true, m;
+  const init = () => { try { if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); m = ctx.createGain(); m.gain.value = .45; m.connect(ctx.destination); } if (ctx.state === 'suspended') ctx.resume(); } catch (e) { } };
+  const tone = (f, d = .2, type = 'sine', g = .15, t0 = 0) => { if (!ctx || !on) return; const t = ctx.currentTime + t0, o = ctx.createOscillator(), a = ctx.createGain(); o.type = type; o.frequency.value = f; a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(g, t + .01); a.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(a); a.connect(m); o.start(t); o.stop(t + d + .05); };
+  const noise = (d = .3, g = .2, hp = 800, lp = 8000) => { if (!ctx || !on) return; const t = ctx.currentTime, n = ctx.sampleRate * d, b = ctx.createBuffer(1, n, ctx.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1; const s = ctx.createBufferSource(), h = ctx.createBiquadFilter(), l = ctx.createBiquadFilter(), a = ctx.createGain(); s.buffer = b; h.type = 'highpass'; h.frequency.value = hp; l.type = 'lowpass'; l.frequency.value = lp; a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(h); h.connect(l); l.connect(a); a.connect(m); s.start(t); };
+  return { init, toggle() { on = !on; return on; }, ring() { for (let k = 0; k < 2; k++) for (let i = 0; i < 9; i++) { tone(1320, .045, 'triangle', .05, k * .5 + i * .042); tone(1660, .045, 'triangle', .035, k * .5 + i * .042 + .021); } },
+    creak() { tone(140, .9, 'sawtooth', .02); noise(.8, .05, 200, 1200); }, pick() { tone(300, .08, 'square', .05); tone(900, .3, 'sine', .06, .06); }, chime() { [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, .6, 'triangle', .08, i * .09)); } };
+})();
+Sound.init(); addEventListener('pointerdown', Sound.init, { once: true });
+
+/* ---------- camera ---------- */
+const stage = $('#stage'), cam = { x: 0, y: 0, s: 1 }; let camTarget = null;
+const portrait = () => innerWidth / innerHeight < 1;
+const applyCam = () => stage.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.s})`;
+function camFor(r) { const vw = innerWidth, vh = innerHeight, s0 = Math.max(vw / SW, vh / SH);
+  let s = s0, cx = portrait() ? 960 : SW / 2, cy = SH / 2;
+  if (r) { s = Math.max(s0, Math.min(vw / r.w, vh / r.h)); if (portrait()) s = Math.max(s, vw / (r.w * .9)); cx = r.x + r.w / 2; cy = r.y + r.h / 2; }
+  return { s, x: Math.min(0, Math.max(vw - SW * s, vw / 2 - cx * s)), y: Math.min(0, Math.max(vh - SH * s, vh / 2 - cy * s)) }; }
+function camTo(r, dur = 0, ease = 'power2.inOut') { camTarget = r; const t = camFor(r); gsap.killTweensOf(cam); if (!dur) { Object.assign(cam, t); applyCam(); return; } gsap.to(cam, { ...t, duration: dur, ease, onUpdate: applyCam }); }
+addEventListener('resize', () => { gsap.killTweensOf(cam); camTo(camTarget, 0); });
+const PHONE_VIEW = { x: 520, y: 250, w: 1000, h: 560 };
+
+/* ---------- room life ---------- */
+// lamp flicker + light cone + dust in the light
+function lampOn() { gsap.timeline().to('#lampGlow', { opacity: .9, duration: .06 }).to('#lampGlow', { opacity: .2, duration: .08 }).to('#lampGlow', { opacity: 1, duration: .1 }).to('#lampGlow', { opacity: .5, duration: .06 }).to(['#lampGlow', '#beam'], { opacity: 1, duration: .4 })
+  .add(() => gsap.to('#lampGlow', { opacity: .82, duration: 1.8, yoyo: true, repeat: -1, ease: 'sine.inOut' })); }
+setInterval(() => { const m = document.createElement('i'); m.className = 'mote'; const x = rnd(700, 960), y = rnd(140, 420); m.style.left = x + 'px'; m.style.top = y + 'px'; $('#motes').appendChild(m);
+  gsap.timeline({ onComplete: () => m.remove() }).to(m, { opacity: rnd(.4, .9), duration: 1.5 }).to(m, { x: rnd(-40, 40), y: rnd(20, 70), duration: 5, ease: 'none' }, 0).to(m, { opacity: 0, duration: 1.5 }, 3.5); }, 350);
+// tree lights
+LIGHTS.forEach(([x, y]) => { const d = document.createElement('i'); d.className = 'lt'; d.style.cssText = `left:${x}px;top:${y}px;--d:${rnd(1, 2.4).toFixed(2)}s;--dl:${rnd(0, 2).toFixed(2)}s`; $('#lights').appendChild(d); });
+// cocoa steam
+setInterval(() => { const p = document.createElement('i'); p.className = 'puff'; p.style.left = (205 + rnd(-4, 4)) + 'px'; p.style.top = '622px'; $('#steam').appendChild(p);
+  gsap.fromTo(p, { scale: .5, opacity: .7 }, { x: rnd(-10, 10), y: -60, scale: 2.2, opacity: 0, duration: 2.6, ease: 'sine.out', onComplete: () => p.remove() }); }, 420);
+// aurora + snow outside the window
+gsap.to('#aur', { opacity: .55, duration: 3, yoyo: true, repeat: -1, ease: 'sine.inOut' }); gsap.to('#aur', { backgroundPositionX: '+=68px', duration: 8, repeat: -1, ease: 'none' });
+(() => { const c = $('#winSnow'), x = c.getContext('2d'); c.width = 566 * 2; c.height = 420 * 2; const f = Array.from({ length: 70 }, () => ({ x: rnd(0, c.width), y: rnd(0, c.height), r: rnd(1.5, 4), s: rnd(.6, 1.8), w: rnd(0, 6) }));
+  (function loop() { x.clearRect(0, 0, c.width, c.height); x.fillStyle = '#fff'; for (const p of f) { p.y += p.s; p.x += Math.sin(p.w += .01) * .6; if (p.y > c.height) { p.y = -5; p.x = rnd(0, c.width); } x.globalAlpha = .75; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.28); x.fill(); } requestAnimationFrame(loop); })(); })();
+
+/* ---------- the ringing phone ---------- */
+let ringing = false, ringT = null;
+function ringBurst() { if (!ringing) return; Sound.ring();
+  gsap.fromTo('#phone', { rotation: 0 }, { rotation: 4, duration: .05, yoyo: true, repeat: 17, ease: 'sine.inOut', onComplete: () => gsap.set('#phone', { rotation: 0 }) });
+  gsap.fromTo('#phone', { y: 0 }, { y: -6, duration: .1, yoyo: true, repeat: 7, ease: 'sine.inOut' });
+  for (let k = 0; k < 3; k++) { const r = document.createElement('i'); r.className = 'ring'; $('#rings').appendChild(r); gsap.fromTo(r, { scale: .7, opacity: .9 }, { scale: 2.4, opacity: 0, duration: 1.3, delay: k * .3, ease: 'power1.out', onComplete: () => r.remove() }); } }
+function startRinging() { ringing = true; ringBurst(); ringT = setInterval(ringBurst, 1700); }
+
+/* ---------- entering the room ---------- */
+function enter() {                 // you are already in the room: fade up and settle in
+  const t = camFor(PHONE_VIEW); Object.assign(cam, { s: t.s * 1.1, x: t.x - innerWidth * .05, y: t.y - innerHeight * .05 }); applyCam(); camTarget = PHONE_VIEW;
+  gsap.to('#fadeIn', { opacity: 0, duration: 1.1, ease: 'power1.out' });
+  gsap.to(cam, { ...t, duration: 2.2, ease: 'power2.out', onUpdate: applyCam });
+  gsap.to('#stage', { filter: 'blur(0px) brightness(1)', duration: 1.4, ease: 'power2.out' });
+  setTimeout(lampOn, 500); setTimeout(startRinging, 1100);
+  gsap.to(['#backBtn', '#soundBtn'], { opacity: 1, duration: .5, delay: 1 });
+  ringTimeout = setTimeout(answer, 5200);
+}
+let ringTimeout = null, answered = false;
+function answer() {                // the call connects: the phone becomes the message button
+  if (answered) return; answered = true; clearTimeout(ringTimeout); ringing = false; clearInterval(ringT); Sound.init(); Sound.pick();
+  gsap.killTweensOf('#phone'); gsap.set('#phone', { rotation: 0, y: 0 });
+  camTo(null, 1.6, 'power2.inOut');
+  gsap.to('#scrim', { opacity: 1, duration: 1.2, delay: .3 });
+  $('#page').style.pointerEvents = 'auto';
+  gsap.to('.rv', { opacity: 1, y: 0, duration: .7, stagger: .09, ease: 'power3.out', delay: .55 });
+  setTimeout(() => $('#nx').classList.add('show'), 2400);   // the next arrow arrives once the room has settled
+  setTimeout(() => {               // fly the phone into the call-to-action
+    const P = $('#phone'), from = P.getBoundingClientRect(), icon = $('#phoneIcon'), to = icon.getBoundingClientRect();
+    const fly = P.querySelector('img').cloneNode(); Object.assign(fly.style, { position: 'fixed', left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', zIndex: 40, pointerEvents: 'none', filter: 'drop-shadow(0 10px 14px rgba(0,0,0,.45))' });
+    document.body.appendChild(fly); gsap.set(P, { opacity: 0 });
+    gsap.to(fly, { left: to.left, top: to.top, width: to.width, duration: 1.1, ease: 'power3.inOut', onComplete: () => { fly.remove(); icon.style.opacity = 1; Sound.chime();
+      gsap.fromTo('.msg .ic', { scale: 1.3 }, { scale: 1, duration: .5, ease: 'back.out(3)' });
+      gsap.to('#phoneIcon', { rotation: 10, duration: .06, yoyo: true, repeat: 9, repeatDelay: 0, ease: 'sine.inOut', delay: 1.4, onComplete: () => gsap.to('#phoneIcon', { rotation: 8, duration: .06, yoyo: true, repeat: 9, repeatDelay: 2.6, ease: 'sine.inOut' }) }); } });
+  }, 900);
+}
+$('#phone').addEventListener('click', answer);
+gsap.set('.rv', { y: 18 });
+
+/* ---------- videos ---------- */
+function play(key, poster) { const p = $('#player'), v = $('#vid'); p.querySelector('.box').style.backgroundImage = poster; v.style.opacity = VIDEOS[key] ? 1 : 0;
+  if (VIDEOS[key]) { v.src = VIDEOS[key]; v.play().catch(() => { }); }
+  gsap.set(p, { visibility: 'visible' }); gsap.fromTo(p, { opacity: 0 }, { opacity: 1, duration: .35 }); gsap.fromTo('#player .box', { scale: .85 }, { scale: 1, duration: .5, ease: 'back.out(1.6)' }); }
+function closePlayer() { const v = $('#vid'); v.pause(); gsap.to('#player', { opacity: 0, duration: .3, onComplete: () => gsap.set('#player', { visibility: 'hidden' }) }); }
+$('#msgBtn').addEventListener('click', e => { e.stopPropagation(); play('main', getComputedStyle($('.main .poster')).backgroundImage); });
+$('.main').addEventListener('click', () => play('main', getComputedStyle($('.main .poster')).backgroundImage));
+['t1', 't2', 't3'].forEach(k => $('.' + k).addEventListener('click', () => play(k, getComputedStyle($('.' + k + ' .poster')).backgroundImage)));
+$('#closeBtn').onclick = closePlayer; $('#player').addEventListener('click', e => { if (e.target.id === 'player') closePlayer(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') closePlayer(); });
+
+$('#soundBtn').onclick = () => { Sound.init(); const on = Sound.toggle(); $('#soundBtn .w').style.display = on ? '' : 'none'; };
+
+if (location.hash === '#open') { $('#fadeIn').style.opacity = 0; gsap.set('#stage', { filter: 'none' }); gsap.set(['#lampGlow', '#beam', '#backBtn', '#soundBtn'], { opacity: 1 }); answered = false; camTo(null, 0); answer(); }
+else enter();
+window.__dbg = { answer, cam };
+</script>
+</body>
+</html>
